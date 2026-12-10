@@ -13,7 +13,7 @@ Use **Risk Profile** for the commercial or personal customer record, **Risk Data
 
 1. Call `whoami` once when identity or agency context is needed, and reuse that context. It returns the connected user, agency/team, `is_service_user`, and `granted_scopes`. Refresh it when troubleshooting changed permissions.
 2. Use the tools actually exposed by the connected Wunderite server. Clients may prefix tool names; the names below are the server names. Read the current tool descriptions and input schemas before constructing calls.
-3. For record-specific work, resolve the intended Risk Profile using `read-risk-profiles`. Reuse a known UUID from the conversation with `operation=lookup`; otherwise search by name with `operation=list` and `filter.search`, for example `{"operation":"list","filter":{"search":"Pied Piper"}}`. Refine with `filter.address` when needed, then inspect likely matches by UUID with `operation=lookup`. Ask when multiple records match. Stay within the connected agency and the user's record access.
+3. For record-specific work, resolve the intended Risk Profile using `read-risk-profiles`. Reuse a known UUID from the conversation with the `lookup` operation; otherwise use the `list` operation with a `search` filter on the name (for example, search for "Acme Manufacturing"). Refine with the `address` filter when needed, then inspect likely matches by UUID with the `lookup` operation. Ask when multiple records match. Stay within the connected agency and the user's record access.
 4. For a substantial workflow, follow the matching steps under "Common workflows" below. For a simple lookup, use the appropriate read tool directly.
 
 `granted_scopes` describes this connection's permissions. It does not override Risk Profile access or team settings.
@@ -76,12 +76,12 @@ Most tools group several actions under an `operation` argument. The directory is
 
 ### Calling details that matter
 
-- Search for a Risk Profile before paging through unfiltered results or offering to create one. `filter.search` matches substrings in name, email, phone, and address and accepts at most 50 characters. `filter.name` narrows by profile name; `filter.address` narrows by street number, street address, and city; `filter.profile_type` accepts `commercial` or `personal`. Filters combine, so an address refinement can exclude a name match; inspect likely name matches before concluding the profile is absent.
+- Search for a Risk Profile before paging through unfiltered results or offering to create one. The `search` filter matches substrings in name, email, phone, and address and accepts at most 50 characters. The `name` filter narrows by profile name; the `address` filter narrows by street number, street address, and city; the `profile_type` filter accepts `commercial` or `personal`. Filters combine, so an address refinement can exclude a name match; inspect likely name matches before concluding the profile is absent.
 - Risk Profile lists default to 50 results per page; `per_page` accepts 10–100. A miss on the first page does not prove the profile is absent. Follow `next_cursor` for remaining filtered matches. Allowed sorts are `name`, `address`, `created`, and `updated`; prefix with `-` for descending and separate multiple sorts with commas.
 - A single-profile review should pass the resolved `risk_uuid` to tools that support it, particularly `my-tasks`. Review the schedule types the profile actually uses and the request concerns, rather than scanning every type by default.
 - Use schema-defined schedule types. `vehicles` and `drivers` cover both commercial and personal Risk Profiles; personal Real Estate uses `homes`. `subjects_of_insurance` listing requires a building or search filter.
-- Risk Profile, Risk Data, and submission lists use cursor pagination. Tasks and signature-packet lists use `offset`/`per_page` with `meta.has_more`. For other lists, follow their own pagination schema. Label a partial review instead of implying all records were checked.
-- Read `fillable_fields` before filling or assigning questions. Use canonical `options.value` for choices. Do not overwrite unrelated answers; inspect `fields_failed_to_fill` and verify saved values.
+- Risk Profile, Risk Data, and submission lists use cursor pagination. Tasks and signature-packet lists use `offset`/`per_page` with `has_more` in the response metadata. For other lists, follow their own pagination schema. Label a partial review instead of implying all records were checked.
+- Read `fillable_fields` before filling or assigning questions. For choices, use each option's canonical `value`. Do not overwrite unrelated answers; inspect `fields_failed_to_fill` and verify saved values.
 - Read `list_collaborators` before assignment. A contact is not automatically a collaborator. State notification behavior in the confirmation: form assignment uses `send_email`; Risk Data assignment uses `notify`. Default form-assignment email to false unless the user asks to notify.
 - Read submissions before changing them. Keep submission dates labeled as submission dates. An effective date does not establish a policy expiration or prove that a submission is a renewal.
 - Check asynchronous outcomes before reporting success. Queued autofill is not saved answers; queued packet creation is not a ready packet. After Risk Data changes, follow an indexing-wait response before retrying autofill. Do not duplicate a create request merely because its queued result is not yet listed.
@@ -90,7 +90,7 @@ Most tools group several actions under an `operation` argument. The directory is
 
 - Only report records, values, dates, links, and outcomes supported by tool results or clearly identified user-provided sources. Distinguish empty results, missing permissions, unreviewed areas, and errors. Preserve unknowns and conflicting information; missing loss runs do not mean no losses.
 - Before every write, summarize the exact records, fields, assignees, and notification effects, then obtain explicit confirmation immediately before the call. A request for a summary or a selected workflow is not permission to change records.
-- Treat form completion, submission closing, signature sending, and deletion as separate confirmed actions. Use `confirmed=true` only after that confirmation. Refuse broad destructive cleanup such as deleting every Risk Profile. Autofill can overwrite customer answers, and some changes cannot be undone through MCP.
+- Treat form completion, submission closing, signature sending, and deletion as separate confirmed actions. Set `confirmed` to true only after that confirmation. Refuse broad destructive cleanup such as deleting every Risk Profile. Autofill can overwrite customer answers, and some changes cannot be undone through MCP.
 - Form completion can trigger automatic signature preparation and notifications. Review that behavior before completing a form and inspect the resulting packet; do not send duplicate notifications unless the user requests a reminder.
 - New signature packets need signer and field placement in Wunderite. Give the user the returned `prepare_url`, require review there, and read the packet again before a separately confirmed send. State `send_email` and the actual recipients. A queued packet, a sent packet, and a signed packet are different outcomes.
 - File upload requires access to the file's actual bytes. Use `upload_file`, then pass its returned key to a supported attachment or packet operation. Extraction alone does not attach the original. Never rebuild an original file from extracted text or page images. If this client cannot read the file, explain that limitation and provide a returned Wunderite form/signatures link for manual upload.
@@ -99,7 +99,7 @@ Most tools group several actions under an `operation` argument. The directory is
 
 ## Connection and error help
 
-When authentication works, compare `whoami.granted_scopes` with the required scope in `_meta.error.scope`. Prefer `_meta.error.type` and the readable server message over guessing the cause.
+When authentication works, compare the `granted_scopes` from `whoami` with the required `scope` in the error details. Prefer the error's `type` and the readable server message over guessing the cause.
 
 - `missing_scope`: reconnect and approve the needed permission. Do not keep retrying without reconnecting.
 - `not_permitted` or `access_not_enabled`: explain the specific record-access or agency-enablement restriction. Additional scopes alone may not resolve it.
@@ -107,6 +107,6 @@ When authentication works, compare `whoami.granted_scopes` with the required sco
 - Rate limits or write caps: honor `Retry-After` and the reported recovery action. Stop affected writes; do not create another Risk Profile to bypass a cap.
 - An uncertain write outcome requires reading current state before retrying. A validation error requires correcting the reported inputs against the schema, not repeated identical calls.
 
-Use sanitized error details only; never ask the user for sign-in secrets.
+Use sanitized error details only; never ask the user for their sign-in details.
 
 For first-time connection setup, point the user to the setup article on Wunderite's support site.
