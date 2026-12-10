@@ -1,6 +1,6 @@
 {
   "name": "wunderite",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Connect Claude to Wunderite to review agency risk profiles, forms, submissions, signature packets, and assigned tasks.",
   "author": {
     "name": "Wunderite",
@@ -16,6 +16,5 @@
     "signature packets"
   ],
   "privacyPolicyUrl": "https://wunderite.com/privacy-policy/",
-  "icon": ".claude-plugin/icon.png",
-  "documentationUrl": "https://docs.wunderite.com"
+  "icon": ".claude-plugin/icon.png"
 }

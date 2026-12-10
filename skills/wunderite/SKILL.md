@@ -103,10 +103,10 @@ When authentication works, compare `whoami.granted_scopes` with the required sco
 
 - `missing_scope`: reconnect and approve the needed permission. Do not keep retrying unchanged credentials.
 - `not_permitted` or `access_not_enabled`: explain the specific record-access or agency-enablement restriction. Additional scopes alone may not resolve it.
-- HTTP 401: use the supplied `WWW-Authenticate` challenge when available. Let the client refresh an expired OAuth token; reconnect when authorization is revoked or refresh fails. `whoami` cannot be called through a failed authentication session.
+- HTTP 401: use the server's authentication challenge when available. Let the client refresh an expired OAuth token; reconnect when authorization is revoked or refresh fails. `whoami` cannot be called through a failed authentication session.
 - Rate limits or write caps: honor `Retry-After` and the reported recovery action. Stop affected writes; do not create another Risk Profile to bypass a cap.
 - An uncertain write outcome requires reading current state before retrying. A validation error requires correcting the reported inputs against the schema, not repeated identical calls.
 
 Use sanitized error details only; never ask for tokens or credentials.
 
-Connection setup: https://support.wunderite.com/en/articles/17706523-connect-ai-apps-to-wunderite-using-mcp
+For first-time connection setup, point the user to the setup article on Wunderite's support site.
