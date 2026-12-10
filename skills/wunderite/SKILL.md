@@ -14,58 +14,30 @@ Use **Risk Profile** for the commercial or personal customer record, **Risk Data
 1. Call `whoami` once when identity or agency context is needed, and reuse that context. It returns the connected user, agency/team, `is_service_user`, and `granted_scopes`. Refresh it when troubleshooting changed permissions.
 2. Use the tools actually exposed by the connected Wunderite server. Clients may prefix tool names; the names below are the server names. Read the current tool descriptions and input schemas before constructing calls.
 3. For record-specific work, resolve the intended Risk Profile using `read-risk-profiles`. Reuse a known UUID from the conversation with `operation=lookup`; otherwise search by name with `operation=list` and `filter.search`, for example `{"operation":"list","filter":{"search":"Pied Piper"}}`. Refine with `filter.address` when needed, then inspect likely matches by UUID with `operation=lookup`. Ask when multiple records match. Stay within the connected agency and the user's record access.
-4. Choose a server template for a substantial workflow when the client supports it. For a simple lookup, use the appropriate read tool directly.
+4. For a substantial workflow, follow the matching steps under "Common workflows" below. For a simple lookup, use the appropriate read tool directly.
 
-`granted_scopes` describes this connection's MCP permissions. It does not override Risk Profile access, team settings, or service-user API access rules. An agency API key identifies a service user, not an individual person.
+`granted_scopes` describes this connection's permissions. It does not override Risk Profile access or team settings.
 
-## Discover and request workflow templates
+## Common workflows
 
-The server exposes reusable workflow instructions through MCP prompts:
+These workflows are defined here in the plugin. Carry them out with the tools in the directory below, subject to the current tool schemas and the confirmation rules. Reuse conversation context when it is unambiguous; do not ask for details the user already supplied.
 
-- `prompts/list` lists the templates available to this connection, including descriptions and arguments. Follow `nextCursor` if present.
-- `prompts/get` retrieves a named template and fills in its declared string arguments.
-- These are MCP protocol methods, not ordinary tools named `prompts/list` or `prompts/get`. Use the client's prompt-selection or prompt-retrieval interface only when it is available. Do not invent a wrapper tool, slash command, or HTTP endpoint.
-- If the client does not expose prompts, use the server's initialization instructions, this directory, and the available tool schemas. Do not claim a server template was retrieved.
-
-Fetch the template relevant to the user's request rather than loading the entire catalog. Retrieving a template returns guidance; it does not read customer records, prepare documents, or authorize writes. Apply its steps to the requested work, subject to the current tool schemas and confirmation rules.
-
-For clients that expose prompt retrieval, the parameters for a meeting brief look like:
-
-```json
-{
-  "name": "wunderite-client-meeting-brief",
-  "arguments": {
-    "account": "Example Manufacturing"
-  }
-}
-```
-
-Here, `account` is the protocol argument name for a Risk Profile name or UUID. Keep that key even though the product term is Risk Profile. Reuse conversation context when it is unambiguous; do not ask for details the user already supplied.
-
-### Template directory
-
-Use the live `prompts/list` response as the authority for availability and arguments. Templates are filtered by required scopes, so a read-only connection will not see every workflow below.
-
-| User's goal | Template name | Required arguments | Intended outcome |
-| --- | --- | --- | --- |
-| Bring notes or supplied documents into Wunderite | `wunderite-intake` | None | Find duplicates, reconcile sourced information, propose supported updates. |
-| Review a policy document | `wunderite-policy-intake` | None | Extract supported property facts and summarize policy details without inventing a policy destination. |
-| Reconcile a spreadsheet or schedule | `wunderite-schedule-reconciliation` | None | Compare existing entries, identify duplicates and conflicts, verify confirmed changes. |
-| Research missing business information | `wunderite-public-enrichment` | None | Use separately available web access and cite sources for proposed enrichment. |
-| Review vehicles and garaging | `wunderite-vehicle-review` | None | Check vehicle identity, garaging relationships, use, and values. |
-| Review payroll and Workers' Compensation exposures | `wunderite-workers-comp` | None | Reconcile sourced payroll and jurisdiction-specific exposures; retain uncertainty. |
-| Find and prefill applications | `wunderite-application-preparation` | `forms` | Find requested form names/numbers, review existing data, propose additions and prefills. |
-| Work through application questions | `wunderite-interview` | `application` | Ask unanswered questions one at a time and verify confirmed answer batches. |
-| Prepare a renewal | `wunderite-renewal` | None | Copy requested applications and identify facts to reconfirm. |
-| Get ready for a client meeting | `wunderite-client-meeting-brief` | None | Summarize current information, documented dates, submissions, and relevant outstanding work. |
-| Find work to follow up on | `wunderite-outstanding-work` | None | Review tasks, actual assignees, missing answers, and submission deadlines. |
-| Check a submission before market | `wunderite-submission-readiness` | `submission` | Identify missing information, conflicts, document gaps, and signature requirements. |
-| Prepare an external carrier-quoting handoff | `wunderite-carrier-quoting` | `submission` | Build a readiness checklist for a separately authorized external quoting workflow. |
-| Prepare a market package | `wunderite-market-package` | `submission` | Review available documents and draft unsent correspondence. |
-| Troubleshoot a connection or permission error | `wunderite-connection-help` | `error` | Explain a sanitized error and the supported recovery action. |
-| Prepare documents for signature | `wunderite-signature-preparation` | None | Prepare a draft packet and hand off signer/field placement and review in Wunderite. |
-
-All templates except connection help accept optional `account` context. Renewal also accepts optional `term`. Signature preparation accepts optional `forms`; omit it for a packet made only from supplied external files. `submission` accepts an existing submission name or public identifier; `application` accepts an existing application name or form UUID. Check the returned argument descriptions for current limits and requirements.
+| User's goal | Main tools | Intended outcome |
+| --- | --- | --- |
+| Bring notes or supplied documents into Wunderite | `read-risk-profiles`, `read-risk-data`, `write-risk-data` | Find duplicates, reconcile sourced information, propose supported updates. |
+| Review a policy document | `read-risk-profiles`, `read-risk-data` | Extract supported property facts and summarize policy details without inventing a policy destination. |
+| Reconcile a spreadsheet or schedule | `read-risk-data`, `write-risk-data` | Compare existing entries, identify duplicates and conflicts, verify confirmed changes. |
+| Review vehicles and garaging | `read-risk-data` (`vehicles`, `drivers`) | Check vehicle identity, garaging relationships, use, and values. |
+| Review payroll and Workers' Compensation exposures | `read-risk-data` | Reconcile sourced payroll and jurisdiction-specific exposures; retain uncertainty. |
+| Find and prefill applications | `read-forms`, `write-forms` | Find requested form names/numbers, review existing data, propose additions and prefills. |
+| Work through application questions | `read-forms` (`fillable_fields`), `write-forms` | Ask unanswered questions one at a time and verify confirmed answer batches. |
+| Prepare a renewal | `read-forms`, `write-forms` (`make_a_copy`) | Copy requested applications and identify facts to reconfirm. |
+| Get ready for a client meeting | `read-risk-profiles`, `read-risk-data`, `read-submissions`, `my-tasks` | Summarize current information, documented dates, submissions, and relevant outstanding work. |
+| Find work to follow up on | `my-tasks`, `read-forms`, `read-submissions` | Review tasks, actual assignees, missing answers, and submission deadlines. |
+| Check a submission before market | `read-submissions`, `read-forms`, `read-signature-packets` | Identify missing information, conflicts, document gaps, and signature requirements. |
+| Prepare a market package | `read-submissions`, `read-forms` | Review available documents and draft unsent correspondence for the user to send. |
+| Troubleshoot a connection or permission error | `whoami` | Explain a sanitized error and the supported recovery action. |
+| Prepare documents for signature | `read-forms`, `write-signature-packets` | Prepare a draft packet and hand off signer/field placement and review in Wunderite. |
 
 If asked "What can you help me with?", offer a few relevant examples supported by this connection, such as:
 
@@ -117,7 +89,7 @@ Most tools group several actions under an `operation` argument. The directory is
 ## Confirmation and capability boundaries
 
 - Only report records, values, dates, links, and outcomes supported by tool results or clearly identified user-provided sources. Distinguish empty results, missing permissions, unreviewed areas, and errors. Preserve unknowns and conflicting information; missing loss runs do not mean no losses.
-- Before every write, summarize the exact records, fields, assignees, and notification effects, then obtain explicit confirmation immediately before the call. A request for a summary or a selected template is not permission to change records.
+- Before every write, summarize the exact records, fields, assignees, and notification effects, then obtain explicit confirmation immediately before the call. A request for a summary or a selected workflow is not permission to change records.
 - Treat form completion, submission closing, signature sending, and deletion as separate confirmed actions. Use `confirmed=true` only after that confirmation. Refuse broad destructive cleanup such as deleting every Risk Profile. Autofill can overwrite customer answers, and some changes cannot be undone through MCP.
 - Form completion can trigger automatic signature preparation and notifications. Review that behavior before completing a form and inspect the resulting packet; do not send duplicate notifications unless the user requests a reminder.
 - New signature packets need signer and field placement in Wunderite. Give the user the returned `prepare_url`, require review there, and read the packet again before a separately confirmed send. State `send_email` and the actual recipients. A queued packet, a sent packet, and a signed packet are different outcomes.
@@ -129,12 +101,12 @@ Most tools group several actions under an `operation` argument. The directory is
 
 When authentication works, compare `whoami.granted_scopes` with the required scope in `_meta.error.scope`. Prefer `_meta.error.type` and the readable server message over guessing the cause.
 
-- `missing_scope`: for OAuth, reconnect and approve the needed permission; for a service-user API key, have an authorized administrator check MCP abilities and API access rules. Do not keep retrying unchanged credentials.
-- `not_permitted` or `access_not_enabled`: explain the specific record-access, API-rule, or agency-enablement restriction. Additional scopes alone may not resolve it.
-- HTTP 401: use the supplied `WWW-Authenticate` challenge when available. Let the client refresh an expired OAuth token; reconnect when authorization is revoked or refresh fails. `whoami` and server prompts cannot be fetched through a failed authentication session.
+- `missing_scope`: reconnect and approve the needed permission. Do not keep retrying unchanged credentials.
+- `not_permitted` or `access_not_enabled`: explain the specific record-access or agency-enablement restriction. Additional scopes alone may not resolve it.
+- HTTP 401: use the supplied `WWW-Authenticate` challenge when available. Let the client refresh an expired OAuth token; reconnect when authorization is revoked or refresh fails. `whoami` cannot be called through a failed authentication session.
 - Rate limits or write caps: honor `Retry-After` and the reported recovery action. Stop affected writes; do not create another Risk Profile to bypass a cap.
 - An uncertain write outcome requires reading current state before retrying. A validation error requires correcting the reported inputs against the schema, not repeated identical calls.
 
-Use `wunderite-connection-help` when its prompt interface is available. Supply sanitized error details only; never ask for tokens or credentials.
+Use sanitized error details only; never ask for tokens or credentials.
 
 Connection setup: https://support.wunderite.com/en/articles/17706523-connect-ai-apps-to-wunderite-using-mcp
