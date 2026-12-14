@@ -1,7 +1,7 @@
 {
   "name": "wunderite",
-  "version": "0.1.4",
-  "description": "Connect Claude to Wunderite to review agency risk profiles, forms, submissions, signature packets, and assigned tasks.",
+  "version": "0.1.5",
+  "description": "Connect Claude to Wunderite to review and, with your confirmation, change agency risk profiles, forms, submissions, signature packets and tasks. Its tools can email signers and collaborators, share signing links, change collaborator access and delete records (see README).",
   "author": {
     "name": "Wunderite",
     "url": "https://wunderite.com/"
