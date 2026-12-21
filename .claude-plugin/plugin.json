@@ -1,7 +1,7 @@
 {
   "name": "wunderite",
-  "version": "0.1.5",
-  "description": "Connect Claude to Wunderite to review and, with your confirmation, change agency risk profiles, forms, submissions, signature packets and tasks. Its tools can email signers and collaborators, share signing links, change collaborator access and delete records (see README).",
+  "version": "0.1.6",
+  "description": "Connect Claude to Wunderite to review and, with your confirmation, update agency risk profiles, forms, submissions, signature packets and tasks.",
   "author": {
     "name": "Wunderite",
     "url": "https://wunderite.com/"
@@ -16,5 +16,8 @@
     "signature packets"
   ],
   "privacyPolicyUrl": "https://wunderite.com/privacy-policy/",
-  "icon": ".claude-plugin/icon.png"
+  "icon": "./icon.png",
+  "documentationUrl": "https://support.wunderite.com/en/articles/17706523-connect-ai-apps-to-wunderite-using-mcp",
+  "supportUrl": "https://support.wunderite.com/",
+  "termsOfServiceUrl": "https://wunderite.com/terms/"
 }
