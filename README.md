@@ -17,10 +17,10 @@ The plugin has no code of its own. It contains one skill with instructions for w
 ## What Claude can do in Wunderite
 
 - **Read:** your identity and permissions, Risk Profiles, Risk Data schedules, forms, submissions, signature packets, and your assigned tasks.
-- **Change, after you confirm:** create, update or delete Risk Profiles and Risk Data; add, copy, fill in, attach files to or complete forms; create and update submissions; and prepare draft signature packets.
-- **Contact other people, after you confirm:** assign forms or Risk Data to collaborators, with an email to them only if you choose; send a reviewed signature packet to its signers; and create a signing link for a packet.
+- **Change, after you confirm:** create, update or delete Risk Profiles and Risk Data; add, copy, fill in, attach files to or complete forms; create, update, close or reopen submissions; and prepare or delete draft signature packets.
+- **Contact other people, after you confirm:** assign forms or Risk Data to collaborators, with an email to them only if you choose; send a reviewed signature packet to its signers; and create a signing link for a packet. Completing a form can also start Wunderite's own signature preparation and notifications, so Claude checks for this before you confirm.
 
-Some changes cannot be undone from Claude, such as deleting a record or sending an email. Claude shows exactly what will change, and who will be contacted, before it asks you to confirm. Wunderite's own permissions still apply. No tool moves money.
+Some changes cannot be undone from Claude, such as deleting a record or sending an email. Claude shows exactly what will change, and who will be contacted, before it asks you to confirm. Wunderite's own permissions still apply.
 
 ## Human review and AI disclosure
 
