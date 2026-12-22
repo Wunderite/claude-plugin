@@ -1,6 +1,6 @@
 {
   "name": "wunderite",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Connect Claude to Wunderite so insurance agency staff can review and, with confirmation, update risk profiles, forms, submissions, signature packets and tasks.",
   "author": {
     "name": "Wunderite",
@@ -14,7 +14,5 @@
     "forms",
     "submissions",
     "signature packets"
-  ],
-  "privacyPolicyUrl": "https://wunderite.com/privacy-policy/",
-  "icon": ".claude-plugin/icon.png"
+  ]
 }
